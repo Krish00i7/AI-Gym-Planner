@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 import { Dumbbell } from "lucide-react";
 import { Button } from "./ui/Button";
+import { useAuth } from "../../context/AuthContext";
+import { UserButton } from "@neondatabase/neon-js/auth/react";
 
 export default function Navbar() {
-    const user = false;
+    const context = useAuth();
+    const user = context.user;
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-background)]/80 backdrop-blur-md">
@@ -15,14 +18,15 @@ export default function Navbar() {
                     <span className="font-semibold text-lg">GYM AI</span>
                 </Link>
 
-                <nav>
+                <nav className="flex items-center gap-4">
                     {user ? (
                         <>
                             <Link to="/profile">
-                                <Button size="sm" variant="ghost">
+                                <Button size="sm">
                                     My Plan
                                 </Button>
                             </Link>
+                            <UserButton className="bg-[var(--color-accent)]" />
                         </>
                      ) : (
                     <>

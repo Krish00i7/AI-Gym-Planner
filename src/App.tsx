@@ -7,10 +7,12 @@ import Account from "./pages/Account";
 import Navbar from "./components/layout/Navbar";
 import { NeonAuthUIProvider } from '@neondatabase/neon-js/auth/react';
 import { authClient } from "./lib/auth.ts";
+import AuthProvider from "./context/AuthContext.tsx";
 
 function App() {
     return (
         <NeonAuthUIProvider authClient={authClient}>
+        <AuthProvider>
         <BrowserRouter>
             <div className="min-h-screen flex flex-col">
                 <Navbar />
@@ -25,6 +27,7 @@ function App() {
                 </main>
             </div>
         </BrowserRouter>
+        </AuthProvider>
         </NeonAuthUIProvider>
     );
 }
