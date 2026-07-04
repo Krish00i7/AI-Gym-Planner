@@ -4,12 +4,14 @@ import { authClient } from "../lib/auth";
 
 interface AuthContextType {
     user: User | null;
+    isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
     const [neonUser, setNeonUser] = useState<User | null>(null);
+    const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
         async function loadUser() {
@@ -24,13 +26,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             } catch (err) {
                 setNeonUser(null);
             }
+            finally{
+                setLoading(false);
+            }
         }
 
         loadUser();
     }, []);
 
     return (
-        <AuthContext.Provider value={{ user: neonUser }}>
+        <AuthContext.Provider value={{ user: neonUser , isLoading}}>
             {children}
         </AuthContext.Provider>
     );

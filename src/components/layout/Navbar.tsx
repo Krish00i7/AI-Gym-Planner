@@ -7,6 +7,7 @@ import { UserButton } from "@neondatabase/neon-js/auth/react";
 export default function Navbar() {
     const context = useAuth();
     const user = context.user;
+    const isLoading = context.isLoading;
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-background)]/80 backdrop-blur-md">
@@ -19,7 +20,10 @@ export default function Navbar() {
                 </Link>
 
                 <nav className="flex items-center gap-4">
-                    {user ? (
+
+                    {isLoading ? (
+                        <div className="h-9 w-20 bg-[var(--color-border)] rounded animate-pulse" />
+                    ) : user ? (
                         <>
                             <Link to="/profile">
                                 <Button size="sm">
@@ -28,19 +32,19 @@ export default function Navbar() {
                             </Link>
                             <UserButton className="bg-[var(--color-accent)]" />
                         </>
-                     ) : (
-                    <>
-                        <Link to="/auth/sign-in">
-                            <Button size="sm" variant="ghost">
-                                Sign In
-                            </Button>
-                        </Link>
-                        <Link to="/auth/sign-up">
-                            <Button size="sm">
-                                Sign Up
-                            </Button>
-                        </Link>
-                    </>
+                    ) : (
+                        <>
+                            <Link to="/auth/sign-in">
+                                <Button size="sm" variant="ghost">
+                                    Sign In
+                                </Button>
+                            </Link>
+                            <Link to="/auth/sign-up">
+                                <Button size="sm">
+                                    Sign Up
+                                </Button>
+                            </Link>
+                        </>
                     )}
                 </nav>
             </div>
