@@ -100,7 +100,7 @@ export default function Onboarding() {
                         <p className="text-[var(--color-muted)] mb-6">
                             Help us create the perfect plan for you.
                         </p>
-                        <form>
+                        <form onSubmit={handleQuestionare}>
                             <Select
                                 id="goal"
                                 label="What's your primary goal?"

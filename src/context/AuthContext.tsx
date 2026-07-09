@@ -38,13 +38,29 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         loadUser();
     }, []);
 
-    async function saveProfile(profileData: Omit<UserProfile, "userId" | "updatedAt">,) {
-        if(!neonUser){
-            throw new Error("User must be authenticated to save profile");
-        }
+    // async function saveProfile(profileData: Omit<UserProfile, "userId" | "updatedAt">,) {
+    //     if(!neonUser){
+    //         throw new Error("User must be authenticated to save profile");
+    //     }
 
-        await api.saveProfile(neonUser.id, profileData);
+    //     await api.saveProfile(neonUser.id, profileData);
+    // }
+    async function saveProfile(profileData: Omit<UserProfile, "userId" | "updatedAt">,) {
+    console.log("saveProfile called, neonUser:", neonUser);  // DEBUG
+    
+    if(!neonUser){
+        console.error("User is null!");  // DEBUG
+        throw new Error("User must be authenticated to save profile");
     }
+
+    try {
+        const result = await api.saveProfile(neonUser.id, profileData);
+        console.log("Profile saved successfully:", result);  // DEBUG
+    } catch (error) {
+        console.error("Error saving profile:", error);  // DEBUG
+        throw error;
+    }
+}
 
     return (
         <AuthContext.Provider value={{ user: neonUser, isLoading,saveProfile }}>

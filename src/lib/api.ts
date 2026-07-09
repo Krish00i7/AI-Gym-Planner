@@ -1,8 +1,8 @@
 import type { UserProfile } from "../types";
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const BASE_URL = import.meta.env.VITE_API_URL
 
 async function post(path: string, body: object) {
-    const res = await fetch(`${BASE_URL}/api/${path}`, {
+    const res = await fetch(`${BASE_URL}/api${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -23,6 +23,6 @@ export const api = {
         userId: string,
         profile: Omit<UserProfile, "userId" | "updatedAt">
     ) => {
-        post("/profile", {userId, ...profile});
+        return post("/profile", {userId, ...profile});
     },
 };
