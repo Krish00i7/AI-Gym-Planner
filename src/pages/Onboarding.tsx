@@ -2,10 +2,11 @@ import { RedirectToSignIn, SignedIn } from "@neondatabase/neon-js/auth/react";
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { Card } from "../components/layout/ui/Card";
-import { Select } from "../components/layout/ui/select";
+import { Select } from "../components/layout/ui/Select";
 import { Textarea } from "../components/layout/ui/Textarea";
 import { Button } from "../components/layout/ui/Button";
 import { ArrowRight } from "lucide-react";
+import type { UserProfile } from "../types";
 
 const goalOptions = [
     { value: "bulk", label: "Build Muscle (Bulk)" },
@@ -51,7 +52,7 @@ const splitOptions = [
 
 export default function Onboarding() {
 
-    const { user } = useAuth();
+    const { user, saveProfile } = useAuth();
     const [formData, setFormData] = useState({
         goal: "bulk",
         experience: "intermediate",
@@ -62,12 +63,24 @@ export default function Onboarding() {
         preferredSplit: "upper_lower",
     });
 
-    function updateForm(field: string, value: string){
-        setFormData((prev) => ({...prev, [field]: value}));
+    function updateForm(field: string, value: string) {
+        setFormData((prev) => ({ ...prev, [field]: value }));
     }
 
     async function handleQuestionare(e: React.SubmitEvent) {
         e.preventDefault();
+
+        const profile: Omit<UserProfile, "userId" | "updatedAt"> = {
+            goal: formData.goal as UserProfile["goal"],
+            experience: formData.experience as UserProfile["experience"],
+            daysPerWeek: parseInt(formData.daysPerWeek),
+            sessionLength: parseInt(formData.sessionLength),
+            equipment: formData.equipment as UserProfile["equipment"],
+            injuries: formData.injuries || undefined,
+            preferredSplit: formData.preferredSplit as UserProfile["preferredSplit"],
+        };
+
+        saveProfile(profile);
     }
     if (!user) {
         return <RedirectToSignIn />;
@@ -88,74 +101,75 @@ export default function Onboarding() {
                             Help us create the perfect plan for you.
                         </p>
                         <form>
-                            <Select 
-                            id="goal"
-                            label="What's your primary goal?"
-                            options={goalOptions}
-                            value={formData.goal}
-                            onChange={(e) => updateForm("goal", e.target.value)}
+                            <Select
+                                id="goal"
+                                label="What's your primary goal?"
+                                options={goalOptions}
+                                value={formData.goal}
+                                onChange={(e) => updateForm("goal", e.target.value)}
                             />
 
                             <Select
-                  id="experience"
-                  label="Training experience"
-                  options={experienceOptions}
-                  value={formData.experience}
-                  onChange={(e) => updateForm("experience", e.target.value)}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <Select
-                    id="daysPerWeek"
-                    label="Days per week"
-                    options={daysOptions}
-                    value={formData.daysPerWeek}
-                    onChange={(e) => updateForm("daysPerWeek", e.target.value)}
-                  />
-                  <Select
-                    id="sessionLength"
-                    label="Session length"
-                    options={sessionOptions}
-                    value={formData.sessionLength}
-                    onChange={(e) =>
-                      updateForm("sessionLength", e.target.value)
-                    }
-                  />
-                </div>
-                <Select
-                  id="equipment"
-                  label="Equipment access"
-                  options={equipmentOptions}
-                  value={formData.equipment}
-                  onChange={(e) => updateForm("equipment", e.target.value)}
-                />
+                                id="experience"
+                                label="Training experience"
+                                options={experienceOptions}
+                                value={formData.experience}
+                                onChange={(e) => updateForm("experience", e.target.value)}
+                            />
+                            <div className="grid grid-cols-2 gap-4">
+                                <Select
+                                    id="daysPerWeek"
+                                    label="Days per week"
+                                    options={daysOptions}
+                                    value={formData.daysPerWeek}
+                                    onChange={(e) => updateForm("daysPerWeek", e.target.value)}
+                                />
+                                <Select
+                                    id="sessionLength"
+                                    label="Session length"
+                                    options={sessionOptions}
+                                    value={formData.sessionLength}
+                                    onChange={(e) =>
+                                        updateForm("sessionLength", e.target.value)
+                                    }
+                                />
+                            </div>
+                            <Select
+                                id="equipment"
+                                label="Equipment access"
+                                options={equipmentOptions}
+                                value={formData.equipment}
+                                onChange={(e) => updateForm("equipment", e.target.value)}
+                            />
 
-                <Select
-                  id="preferredSplit"
-                  label="Preferred training split"
-                  options={splitOptions}
-                  value={formData.preferredSplit}
-                  onChange={(e) => updateForm("preferredSplit", e.target.value)}
-                />
+                            <Select
+                                id="preferredSplit"
+                                label="Preferred training split"
+                                options={splitOptions}
+                                value={formData.preferredSplit}
+                                onChange={(e) => updateForm("preferredSplit", e.target.value)}
+                            />
 
-                <Textarea
-                  id="injuries"
-                  label="Any injuries or limitations? (optional)"
-                  placeholder="E.g., lower back issues, shoulder impingement..."
-                  rows={3}
-                  value={formData.injuries}
-                  onChange={(e) => updateForm("injuries", e.target.value)}
-                />
+                            <Textarea
+                                id="injuries"
+                                label="Any injuries or limitations? (optional)"
+                                placeholder="E.g., lower back issues, shoulder impingement..."
+                                rows={3}
+                                value={formData.injuries}
+                                onChange={(e) => updateForm("injuries", e.target.value)}
+                            />
 
-                <div className="flex gap-3 pt-2">
-                  <Button type="submit" className="flex-1 gap-2">
-                    Generate My Plan <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </div>
+                            <div className="flex gap-3 pt-2">
+                                <Button type="submit" className="flex-1 gap-2">
+                                    Generate My Plan <ArrowRight className="w-4 h-4" />
+                                </Button>
+                            </div>
                         </form>
-                        
+
                     </Card>
                 </div>
             </div>
         </SignedIn>
     );
 }
+
