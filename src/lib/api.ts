@@ -1,5 +1,5 @@
 import type { UserProfile } from "../types";
-const BASE_URL = import.meta.env.VITE_API_URL
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001"
 
 async function post(path: string, body: object) {
     const res = await fetch(`${BASE_URL}/api${path}`, {
@@ -26,3 +26,43 @@ export const api = {
         return post("/profile", {userId, ...profile});
     },
 };
+
+
+
+
+// import type { UserProfile } from "../types";
+
+// function normalizeBaseUrl(rawUrl?: string) {
+//     const trimmed = (rawUrl ?? "http://localhost:3001").trim();
+//     const withoutTrailingPunctuation = trimmed.replace(/[;\s]+$/, "");
+//     return withoutTrailingPunctuation.replace(/\/+$/, "");
+// }
+
+// const BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL);
+
+// async function post(path: string, body: object) {
+//     const url = new URL(`/api${path}`, BASE_URL);
+//     const res = await fetch(url.toString(), {
+//         method: "POST",
+//         headers: { "Content-Type": "application/json" },
+//         body: JSON.stringify(body),
+//     });
+
+//     if (!res.ok) {
+//         throw new Error(
+//             (await res.json().catch(() => ({}))).error || "Request failed",
+//         );
+//     }
+
+//     return res.json();
+// }
+
+
+// export const api = {
+//     saveProfile: (
+//         userId: string,
+//         profile: Omit<UserProfile, "userId" | "updatedAt">
+//     ) => {
+//         return post("/profile", {userId, ...profile});
+//     },
+// };
