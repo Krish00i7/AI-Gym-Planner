@@ -5,7 +5,7 @@ import { Card } from "../components/layout/ui/Card";
 import { Select } from "../components/layout/ui/Select";
 import { Textarea } from "../components/layout/ui/Textarea";
 import { Button } from "../components/layout/ui/Button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import type { UserProfile } from "../types";
 
 const goalOptions = [
@@ -63,6 +63,9 @@ export default function Onboarding() {
         preferredSplit: "upper_lower",
     });
 
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [error, setError] = useState("");
+
     function updateForm(field: string, value: string) {
         setFormData((prev) => ({ ...prev, [field]: value }));
     }
@@ -80,7 +83,15 @@ export default function Onboarding() {
             preferredSplit: formData.preferredSplit as UserProfile["preferredSplit"],
         };
 
-        saveProfile(profile);
+        try {
+            await saveProfile(profile);
+            setIsGenerating(true);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to save profile");
+        } finally {
+            setIsGenerating(false);
+        }
+
     }
     if (!user) {
         return <RedirectToSignIn />;
@@ -93,80 +104,91 @@ export default function Onboarding() {
                     {/* Progress Indicator */}
 
                     {/* Step 1: Questionnaire */}
-                    <Card variant="bordered">
-                        <h1 className="text-2xl font-bold mb-2">
-                            Tell Us About Yourself
-                        </h1>
-                        <p className="text-[var(--color-muted)] mb-6">
-                            Help us create the perfect plan for you.
-                        </p>
-                        <form onSubmit={handleQuestionare}>
-                            <Select
-                                id="goal"
-                                label="What's your primary goal?"
-                                options={goalOptions}
-                                value={formData.goal}
-                                onChange={(e) => updateForm("goal", e.target.value)}
-                            />
-
-                            <Select
-                                id="experience"
-                                label="Training experience"
-                                options={experienceOptions}
-                                value={formData.experience}
-                                onChange={(e) => updateForm("experience", e.target.value)}
-                            />
-                            <div className="grid grid-cols-2 gap-4">
+                    {!isGenerating ? (
+                        <Card variant="bordered">
+                            <h1 className="text-2xl font-bold mb-2">
+                                Tell Us About Yourself
+                            </h1>
+                            <p className="text-[var(--color-muted)] mb-6">
+                                Help us create the perfect plan for you.
+                            </p>
+                            <form onSubmit={handleQuestionare}>
                                 <Select
-                                    id="daysPerWeek"
-                                    label="Days per week"
-                                    options={daysOptions}
-                                    value={formData.daysPerWeek}
-                                    onChange={(e) => updateForm("daysPerWeek", e.target.value)}
+                                    id="goal"
+                                    label="What's your primary goal?"
+                                    options={goalOptions}
+                                    value={formData.goal}
+                                    onChange={(e) => updateForm("goal", e.target.value)}
                                 />
+
                                 <Select
-                                    id="sessionLength"
-                                    label="Session length"
-                                    options={sessionOptions}
-                                    value={formData.sessionLength}
-                                    onChange={(e) =>
-                                        updateForm("sessionLength", e.target.value)
-                                    }
+                                    id="experience"
+                                    label="Training experience"
+                                    options={experienceOptions}
+                                    value={formData.experience}
+                                    onChange={(e) => updateForm("experience", e.target.value)}
                                 />
-                            </div>
-                            <Select
-                                id="equipment"
-                                label="Equipment access"
-                                options={equipmentOptions}
-                                value={formData.equipment}
-                                onChange={(e) => updateForm("equipment", e.target.value)}
-                            />
+                                <div className="grid grid-cols-2 gap-4">
+                                    <Select
+                                        id="daysPerWeek"
+                                        label="Days per week"
+                                        options={daysOptions}
+                                        value={formData.daysPerWeek}
+                                        onChange={(e) => updateForm("daysPerWeek", e.target.value)}
+                                    />
+                                    <Select
+                                        id="sessionLength"
+                                        label="Session length"
+                                        options={sessionOptions}
+                                        value={formData.sessionLength}
+                                        onChange={(e) =>
+                                            updateForm("sessionLength", e.target.value)
+                                        }
+                                    />
+                                </div>
+                                <Select
+                                    id="equipment"
+                                    label="Equipment access"
+                                    options={equipmentOptions}
+                                    value={formData.equipment}
+                                    onChange={(e) => updateForm("equipment", e.target.value)}
+                                />
 
-                            <Select
-                                id="preferredSplit"
-                                label="Preferred training split"
-                                options={splitOptions}
-                                value={formData.preferredSplit}
-                                onChange={(e) => updateForm("preferredSplit", e.target.value)}
-                            />
+                                <Select
+                                    id="preferredSplit"
+                                    label="Preferred training split"
+                                    options={splitOptions}
+                                    value={formData.preferredSplit}
+                                    onChange={(e) => updateForm("preferredSplit", e.target.value)}
+                                />
 
-                            <Textarea
-                                id="injuries"
-                                label="Any injuries or limitations? (optional)"
-                                placeholder="E.g., lower back issues, shoulder impingement..."
-                                rows={3}
-                                value={formData.injuries}
-                                onChange={(e) => updateForm("injuries", e.target.value)}
-                            />
+                                <Textarea
+                                    id="injuries"
+                                    label="Any injuries or limitations? (optional)"
+                                    placeholder="E.g., lower back issues, shoulder impingement..."
+                                    rows={3}
+                                    value={formData.injuries}
+                                    onChange={(e) => updateForm("injuries", e.target.value)}
+                                />
 
-                            <div className="flex gap-3 pt-2">
-                                <Button type="submit" className="flex-1 gap-2">
-                                    Generate My Plan <ArrowRight className="w-4 h-4" />
-                                </Button>
-                            </div>
-                        </form>
+                                <div className="flex gap-3 pt-2">
+                                    <Button type="submit" className="flex-1 gap-2">
+                                        Generate My Plan <ArrowRight className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                             </form>
 
-                    </Card>
+                        </Card>) : (
+                        /* Step 2: Generating */
+                        <Card variant="bordered" className="text-center py-16">
+                            <Loader2 className="w-12 h-12 text-[var(--color-accent)] mx-auto mb-6 animate-spin" />
+                            <h1 className="text-2xl font-bold mb-2">Creating your Plan</h1>
+                            <p className="text-[var(--color-muted)]">
+                                {" "}
+                                Our AI is building your personalized training program...
+                            </p>
+                        </Card>
+                    )}
                 </div>
             </div>
         </SignedIn>
