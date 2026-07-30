@@ -20,6 +20,8 @@ export async function generateTrainingPlan(
   };
 
   const apiKey = process.env.OPEN_ROUTER_KEY;
+  const defaultModelSlug = "meta-llama/llama-3.1-70b-instruct";
+  const modelSlug = process.env.OPEN_ROUTER_MODEL || defaultModelSlug;
 
   if (!apiKey) {
     throw new Error("OPEN_ROUTER_KEY is not set in environment variables");
@@ -34,12 +36,14 @@ export async function generateTrainingPlan(
     },
   });
 
-  //Build the prompt
+  // Build the prompt
   const prompt = buildPrompt(normalizedProfile);
 
-  try {
-    const completion = await openai.chat.completions.create({
-      model: "meta-llama/llama-3.1-70b-instruct:free",
+  const triedModels = new Set<string>();
+  async function requestPlan(model: string) {
+    triedModels.add(model);
+    return openai.chat.completions.create({
+      model,
       messages: [
         {
           role: "system",
@@ -54,6 +58,26 @@ export async function generateTrainingPlan(
       max_tokens: 2000,
       response_format: {type: "json_object"},
     });
+  }
+
+  try {
+    let completion;
+
+    try {
+      completion = await requestPlan(modelSlug);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const recommendedMatch = message.match(/use this slug instead:\s*([^\s]+)/i);
+      const fallbackModel = modelSlug.endsWith(":free") ? modelSlug.replace(/:free$/, "") : undefined;
+      const alternateModel = recommendedMatch?.[1] || fallbackModel;
+
+      if (alternateModel && !triedModels.has(alternateModel)) {
+        console.warn(`[AI] Retrying with alternate model slug: ${alternateModel}`);
+        completion = await requestPlan(alternateModel);
+      } else {
+        throw error;
+      }
+    }
 
     const content = completion.choices[0].message.content;
 
