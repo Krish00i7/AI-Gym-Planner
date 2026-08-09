@@ -4,18 +4,26 @@ import { Button } from "../components/layout/ui/Button";
 import { Calendar, Dumbbell, RefreshCcw, Target, TrendingUp } from "lucide-react";
 import { Card } from "../components/layout/ui/Card";
 import { PlanDisplay } from "../components/layout/plan/PlanDisplay";
+import { Loader2 } from "lucide-react";
 
 export default function Profile() {
-    const { user, isLoading, plan, generatePlan } = useAuth();
+    const { user, isLoading, isPlanLoading, plan, generatePlan } = useAuth();
 
     if (!user && !isLoading) {
         return <Navigate to="/auth/sign-in" replace />;
     }
 
+    if (isLoading || isPlanLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Loader2 className="w-8 h-8 text-[var(--color-accent)] animate-spin" />
+            </div>
+        );
+    }
+
     if (!plan) {
         return <Navigate to="/onboarding" replace />;
     }
-
 
 
     function formatDate(dateString: string) {

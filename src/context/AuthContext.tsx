@@ -7,6 +7,7 @@ interface AuthContextType {
     user: User | null;
     plan: TrainingPlan | null;
     isLoading: boolean;
+    isPlanLoading: boolean;
     saveProfile: (
         profile: Omit<UserProfile, "userId" | "updatedAt">,
     ) => Promise<void>;
@@ -21,6 +22,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const [neonUser, setNeonUser] = useState<User | null>(null);
     const [plan, setPlan] = useState<TrainingPlan | null>(null);
     const [isLoading, setLoading] = useState(true);
+    const [isPlanLoading, setIsPlanLoading] = useState(true);
     const isRefreshingRef = useRef(false);
 
     useEffect(() => {
@@ -63,7 +65,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         isRefreshingRef.current = true;
-
+        setIsPlanLoading(true);
         try {
             const planData = await api.getCurrentPlan(neonUser.id).catch(() => null);
             if (planData) {
@@ -81,6 +83,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             console.error("Error refreshing data: ", error);
         } finally {
             isRefreshingRef.current = false;
+            setIsPlanLoading(false);
         }
     }, [neonUser?.id]);
 
@@ -118,10 +121,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             value={{
                 user: neonUser,
                 isLoading,
+                isPlanLoading,
                 saveProfile,
                 generatePlan,
                 refreshData,
-                plan
+                plan,
             }}>
             {children}
         </AuthContext.Provider>
