@@ -1,0 +1,26 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dbGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8CE68C"/>
+      <stop offset="50%" stop-color="#3CB043"/>
+      <stop offset="100%" stop-color="#1E7A2E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- center bar -->
+  <rect x="60" y="92" width="80" height="16" rx="8" fill="url(#dbGradient)"/>
+
+  <!-- left inner plate -->
+  <rect x="46" y="76" width="14" height="48" rx="6" fill="url(#dbGradient)"/>
+  <!-- left outer large plate -->
+  <rect x="26" y="60" width="18" height="80" rx="8" fill="url(#dbGradient)"/>
+  <!-- left small end cap -->
+  <rect x="12" y="70" width="12" height="60" rx="6" fill="url(#dbGradient)"/>
+
+  <!-- right inner plate -->
+  <rect x="140" y="76" width="14" height="48" rx="6" fill="url(#dbGradient)"/>
+  <!-- right outer large plate -->
+  <rect x="156" y="60" width="18" height="80" rx="8" fill="url(#dbGradient)"/>
+  <!-- right small end cap -->
+  <rect x="176" y="70" width="12" height="60" rx="6" fill="url(#dbGradient)"/>
+</svg>
