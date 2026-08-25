@@ -7,7 +7,7 @@ import { Textarea } from "../components/layout/ui/Textarea";
 import { Button } from "../components/layout/ui/Button";
 import { ArrowRight, Loader2 } from "lucide-react";
 import type { UserProfile } from "../types";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const goalOptions = [
     { value: "bulk", label: "Build Muscle (Bulk)" },
@@ -117,7 +117,11 @@ export default function Onboarding() {
                                 Help us create the perfect plan for you.
                             </p>
                             <form onSubmit={handleQuestionare}>
+                                {error && (
+    <p className="text-red-500 text-sm mb-4">{error}</p>
+)}
                                 <Select
+                                    
                                     id="goal"
                                     label="What's your primary goal?"
                                     options={goalOptions}
